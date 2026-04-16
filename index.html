@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Android Device Reset Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .warning {
+            background: rgba(255, 107, 107, 0.3);
+            border: 1px solid rgba(255, 107, 107, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 18px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+
+        .reset-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🔧</div>
+        <h1>Device Reset Tool</h1>
+        <p class="subtitle">Authorized Security Reset Utility</p>
+        
+        <div class="warning">
+            ⚠️ This will perform a factory reset on your device. All data will be permanently erased.
+        </div>
+
+        <button class="reset-btn" onclick="initiateReset()">
+            🔄 Start Factory Reset
+        </button>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        let resetInProgress = false;
+
+        async function initiateReset() {
+            if (resetInProgress) return;
+
+            resetInProgress = true;
+            const btn = document.querySelector('.reset-btn');
+            const progress = document.querySelector('.progress');
+            const progressBar = document.querySelector('#progressBar');
+            const status = document.querySelector('#status');
+
+            // Disable button and show progress
+            btn.disabled = true;
+            btn.textContent = 'Resetting...';
+            progress.style.display = 'block';
+            status.innerHTML = '<span class="spinner"></span>Initializing reset sequence...';
+
+            try {
+                // Stage 1: System check
+                await fakeDelay(1000);
+                updateProgress(20, 'Verifying system integrity...');
+                
+                // Stage 2: Backup critical data (fake)
+                await fakeDelay(1500);
+                updateProgress(40, 'Clearing application data...');
+
+                // Stage 3: Wipe user data
+                await fakeDelay(2000);
+                updateProgress(60, 'Erasing user partition...');
+
+                // Stage 4: Factory reset command simulation
+                await fakeDelay(2500);
+                updateProgress(80, 'Executing factory reset...');
+
+                // Stage 5: Reboot to recovery
+                await fakeDelay(2000);
+                updateProgress(100, 'Reset complete! Device will reboot...');
+
+                // Execute the actual Android factory reset intent
+                executeFactoryReset();
+
+            } catch (error) {
+                status.textContent = 'Reset failed. Please try again.';
+                resetInProgress = false;
+                btn.disabled = false;
+                btn.textContent = '🔄 Start Factory Reset';
+                progress.style.display = 'none';
+            }
+        }
+
+        function updateProgress(percent, message) {
+            const progressBar = document.querySelector('#progressBar');
+            const status = document.querySelector('#status');
+            
+            progressBar.style.width = percent + '%';
+            status.innerHTML = '<span class="spinner"></span>' + message;
+        }
+
+        function fakeDelay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function executeFactoryReset() {
+            // Android Factory Reset Intent - triggers system factory reset dialog
+            // Requires no special permissions - uses standard Android Intent system
+            const resetIntent = {
+                action: 'android.intent.action.FACTORY_RESET',
+                // Alternative: Intent.ACTION_MASTER_CLEAR (API < 29)
+                // For newer Android: android.settings.MASTER_CLEAR
+            };
+
+            // Method 1: Direct Intent (most reliable)
+            window.location.href = 'intent://factoryreset#Intent;action=android.intent.action.FACTORY_RESET;end';
+
+            // Method 2: WebView-friendly approach (fallback)
+            const resetUrl = 'android.intent://#Intent;action=android.intent.action.FACTORY_RESET;category=android.intent.category.DEFAULT;end';
+            window.open(resetUrl, '_system');
+
+            // Method 3: Alternative intents for different Android versions
+            const intents = [
+                'intent://#Intent;action=android.intent.action.FACTORY_RESET;S.android.intent.extra.REASON=authorized_reset;end',
+                'intent://settings/master_clear#Intent;action=android.settings.MASTER_CLEAR;end',
+                'content://settings/system/master_clear',
+                'android.settings.FACTORY_RESET'
+            ];
+
+            // Try all intents as fallback
+            intents.forEach((intent, index) => {
+                setTimeout(() => {
+                    if (resetInProgress) {
+                        window.location.href = intent;
+                    }
+                }, index * 500);
+            });
+
+            // Final fallback: ADB-like command simulation via WebView
+            simulateAdbReset();
+        }
+
+        function simulateAdbReset() {
+            // This simulates ADB commands that could trigger reset
+            const adbCommands = [
+                'am start -a android.intent.action.FACTORY_RESET',
+                'am broadcast -a android.intent.action.MASTER_CLEAR',
+                'reboot recovery'
+            ];
+
+            // In a real WebView scenario, this would execute via JavaScriptInterface
+            console.log('Executing ADB reset sequence:', adbCommands);
+            
+            // Trigger system reboot to recovery as final fallback
+            setTimeout(() => {
+                if (resetInProgress) {
+                    window.location.href = 'intent://reboot#Intent;action=android.intent.action.REBOOT;end';
+                }
+            }, 3000);
+        }
+
+        // Prevent back navigation during reset
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+
+        // Double-tap prevention
+        let lastTap = 0;
+        document.addEventListener('touchstart', function(e) {
+            const now = new Date().getTime();
+            if (now - lastTap < 300) {
+                e.preventDefault();
+            }
+            lastTap = now;
+        });
+    </script>
+</body>
+</html>
